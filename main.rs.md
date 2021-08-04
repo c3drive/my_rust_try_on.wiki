@@ -171,7 +171,23 @@ async fn delete_todo(
         .header(header::LOCATION, "/")
         .finish())
 }
+```
+`HttpResponse::SeeOther()`はステータスコード303をもつHttpResponseBuilder（構造体）を返す。
 
+https://actix.rs/actix-web/actix_web/struct.HttpResponse.html#method.SeeOther
+
+[[src](https://actix.rs/actix-web/src/actix_web/response/http_codes.rs.html#38)] / [[StatusCode](https://docs.rs/actix-http/0.1.5/actix_http/http/struct.StatusCode.html#associatedconstant.SEE_OTHER)]
+
+`HttpResponseBuilder.header()`はレスポンスヘッダをセット。非推奨。。LOCATIONヘッダの値を`/`にすることでリダイレクトを達成。
+
+https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.header
+
+`HttpResponseBuilder.finish()`は、空のボディを設定し、HttpResponseを返す。
+
+https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.finish
+***
+
+```rust
 #[get("/")]
 async fn index(db: web::Data<Pool<SqliteConnectionManager>>) -> Result<HttpResponse, MyError> {
     let conn = db.get()?;
@@ -218,12 +234,17 @@ async fn stopwatch(db: web::Data<Pool<SqliteConnectionManager>>) -> Result<HttpR
 `await` - Futureの結果が準備できるまで実行を停止する
 
 `HttpResponse::Ok()`はステータスコード200をもつHttpResponseBuilder（構造体）を返す。
+
 https://actix.rs/actix-web/actix_web/struct.HttpResponse.html#method.Ok
 
+[[src](https://actix.rs/actix-web/src/actix_web/response/http_codes.rs.html#21)] / [[StatusCode](https://docs.rs/actix-http/0.1.5/actix_http/http/struct.StatusCode.html#associatedconstant.OK)]
+
 `HttpResponseBuilder.content_type()`はレスポンスコンテントタイプをセット。
+
 https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.content_type
 
 `HttpResponseBuilder.body()`は、HttpResponseを返す。
+
 https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.body
 
 関数の戻り値は、矢印(->)の後に型を書いて宣言します。
