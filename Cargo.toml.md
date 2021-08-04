@@ -28,6 +28,22 @@ Cargoは、追加したクレートとそのすべての依存をcrates.ioから
 また、追加した外部クレートの定義をパッケージのスコープに持ち込むために、クレートの名前をuseで記載します。
 
 例：
-```rust:main.rc
+```rust
 use actix_web::{get, http::header, post, web, App, HttpResponse, HttpServer, ResponseError};
 ```
+
+### 標準ライブラリ
+`std`などはCargo.tomlに定義することなく利用可能です。
+
+### 自作クレート
+```toml
+[lib]
+name = "rust_try_on_lib"
+path = "./rust/src/lib.rs"
+```
+
+```rust
+use crate rust_try_on_lib;
+```
+### フォーマット
+https://doc.rust-lang.org/cargo/reference/manifest.html
