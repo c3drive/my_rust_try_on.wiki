@@ -33,7 +33,7 @@ use thiserror::Error;
 ```
 関数をスコープに持ち込むとき、慣例的なのは前者。
 関数の親モジュールまでをuseで持ち込むことで、フルパスを繰り返して書くことを抑えつつ、関数がローカルで定義されていないことを明らかにできます。 
-```
+```rust
 use crate::front_of_house::hosting;
 hosting::add_to_waitlist()
 
@@ -74,14 +74,14 @@ struct DeleteParams {
     id: u32,
 }
 ```
-deriveマクロは、structやenumへの就職を可能にするマクロ。
+deriveマクロは、structやenumへの修飾を可能にするマクロ。
 `#[derive()]`アトリビュートを型の前に記述することで実装を自動的に導出します。
 実装されるものは、引数に指定した[こちらのトレイト](https://serde.rs/impl-deserialize.html)
 
 `use serde::Deserialize;`で取り込んでいます。
-
 htmlから渡されるPOSTリクエストのパラメータをパース（Deserialize）　するために記載されています。
 
+***
 
 ```rust
 struct TodoEntry {
@@ -94,6 +94,18 @@ struct TodoEntry {
 struct IndexTemplate {
     entries: Vec<TodoEntry>,
 }
+
+#[derive(Template)]
+#[template(path = "stopwatch.html")]
+struct StopwatchTemplate {
+    entries: Vec<TodoEntry>,
+}
+```
+特筆なし
+
+***
+
+```rust
 #[derive(Error, Debug)]
 enum MyError {
     #[error("Failed to render HTML")]
@@ -105,14 +117,37 @@ enum MyError {
     #[error("Failed SQL execution")]
     SQLiteError(#[from] rusqlite::Error),
 }
+```
 
-#[derive(Template)]
-#[template(path = "stopwatch.html")]
-struct StopwatchTemplate {
-    entries: Vec<TodoEntry>,
-}
+`#[error("{var}")]` ⟶ `write!("{}", self.var)`
+
+`#[from]`でエラー種類ごとの定義をします。
+
+https://docs.rs/thiserror/1.0.26/thiserror/
+
+```rust
 impl ResponseError for MyError {}
 
+```
+ResponseErrorをMyErrorに実装。/の戻り値にMyErrorを使います。
+
+> ```rust
+> #[get("/")]
+> async fn index(db: web::Data<Pool<SqliteConnectionManager>>) -> Result<HttpResponse, MyError> {
+> ```
+
+Rustには例外がなく、失敗するかもしれない関数は戻り値としてstd::result::Resultを返すことで呼び出し元にエラーを伝えます。
+なおResultの型は、以下。
+```rust
+pub enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+***
+
+```rust
 #[post("/add")]
 async fn add_todo(
     params: web::Form<AddParams>,
@@ -178,7 +213,35 @@ async fn stopwatch(db: web::Data<Pool<SqliteConnectionManager>>) -> Result<HttpR
         .content_type("text/html")
         .body(response_body))
 }
+```
+`async` - 現在のスレッドをブロックする代わりにFutureを返す
+`await` - Futureの結果が準備できるまで実行を停止する
 
+`HttpResponse::Ok()`はステータスコード200をもつHttpResponseBuilder（構造体）を返す。
+https://actix.rs/actix-web/actix_web/struct.HttpResponse.html#method.Ok
+
+`HttpResponseBuilder.content_type()`はレスポンスコンテントタイプをセット。
+https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.content_type
+
+`HttpResponseBuilder.body()`は、HttpResponseを返す。
+https://actix.rs/actix-web/actix_web/struct.HttpResponseBuilder.html#method.body
+
+関数の戻り値は、矢印(->)の後に型を書いて宣言します。
+Rustでは、関数の戻り値は、関数本体ブロックの最後の式の値と同義です。 
+returnキーワードで関数から早期リターンし、値を指定することもできますが、多くの関数は最後の式を暗黙的に返します。 
+今回の場合、`-> Result<HttpResponse, MyError>`つまり`Result`が戻り値です。
+以下が最後の式となり、戻り値となりますので、これをOk()で包み、Resultにします。
+```rust
+    Ok(HttpResponse::Ok()
+        .content_type("text/html")
+        .body(response_body))
+```
+Err()は明示していません。
+どこかの行でErr()が発生した場合、そのErr()がreturnされます。
+
+***
+
+```rust
 #[actix_web::main]
 async fn main() -> Result<(), actix_web::Error> {
     let manager = SqliteConnectionManager::file("todo.db");
