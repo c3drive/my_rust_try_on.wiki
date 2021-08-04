@@ -43,7 +43,7 @@ path = "./rust/src/lib.rs"
 ```
 
 ```rust
-use crate rust_try_on_lib;
+use rust_try_on_lib::module_a;
 ```
 ### フォーマット
 https://doc.rust-lang.org/cargo/reference/manifest.html
