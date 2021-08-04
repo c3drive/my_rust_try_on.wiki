@@ -1,8 +1,14 @@
 Welcome to the my_rust_try_on wiki!
 
-```
+```rust
 use actix_web::{get, http::header, post, web, App, HttpResponse, HttpServer, ResponseError};
+```
+```rust
 use actix_files as fs;
+```
+別名
+crate::front_of_house::hostingモジュール
+```rust
 use askama::Template;
 use r2d2::Pool;
 use r2d2_sqlite::SqliteConnectionManager;
@@ -11,15 +17,18 @@ use serde::Deserialize;
 use thiserror::Error;
 ```
 
-マクロ
-`#[derive()]`アトリビュートによって実装を自動的に導出する
 
 ```
 #[derive(Deserialize)]
 struct AddParams {
     text: String,
 }
+```
 
+マクロ
+`#[derive()]`アトリビュートによって実装を自動的に導出する
+
+```rust
 #[derive(Deserialize)]
 struct DeleteParams {
     id: u32,
