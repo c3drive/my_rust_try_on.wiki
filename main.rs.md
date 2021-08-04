@@ -3,11 +3,26 @@ Welcome to the my_rust_try_on wiki!
 ```rust
 use actix_web::{get, http::header, post, web, App, HttpResponse, HttpServer, ResponseError};
 ```
+これは、以下をネストしています。
+```rust
+use actix_web::get；
+use actix_web::http::header；
+use actix_web::post；
+use actix_web::web；
+use actix_web::App；
+use actix_web::HttpResponse；
+use actix_web::HttpServer；
+use actix_web::ResponseError;
+```
+***
+
 ```rust
 use actix_files as fs;
 ```
-別名
-crate::front_of_house::hostingモジュール
+as で別名
+
+***
+
 ```rust
 use askama::Template;
 use r2d2::Pool;
@@ -16,23 +31,59 @@ use rusqlite::params;
 use serde::Deserialize;
 use thiserror::Error;
 ```
-
-
+関数をスコープに持ち込むとき、慣例的なのは前者。
+関数の親モジュールまでをuseで持ち込むことで、フルパスを繰り返して書くことを抑えつつ、関数がローカルで定義されていないことを明らかにできます。 
 ```
+use crate::front_of_house::hosting;
+hosting::add_to_waitlist()
+
+use crate::front_of_house::hosting::add_to_waitlist;
+add_to_waitlist();
+```
+一方で、構造体やenumその他の要素をuseで持ち込むときは、フルパスを書くのが慣例的です。 
+```rust
+use std::collections::HashMap;
+let mut map = HashMap::new();
+```
+ただし例外があり、同じ名前の2つの要素をuseすることはできないので、親モジュールを使います。
+```rust
+use std::fmt;
+use std::io;
+
+fmt::Result
+io::Result
+```
+
+別名での回避は可能。
+```rust
+use std::fmt::Result;
+use std::io as IoResult;
+
+Result
+IoResult
+```
+***
+
+```rust
 #[derive(Deserialize)]
 struct AddParams {
     text: String,
 }
-```
-
-マクロ
-`#[derive()]`アトリビュートによって実装を自動的に導出する
-
-```rust
 #[derive(Deserialize)]
 struct DeleteParams {
     id: u32,
 }
+```
+deriveマクロは、structやenumへの就職を可能にするマクロ。
+`#[derive()]`アトリビュートを型の前に記述することで実装を自動的に導出します。
+実装されるものは、引数に指定した[こちらのトレイト](https://serde.rs/impl-deserialize.html)
+
+`use serde::Deserialize;`で取り込んでいます。
+
+htmlから渡されるPOSTリクエストのパラメータをパース（Deserialize）　するために記載されています。
+
+
+```rust
 struct TodoEntry {
     id: u32,
     text: String,
@@ -158,3 +209,4 @@ async fn main() -> Result<(), actix_web::Error> {
     Ok(())
 }
 ```
+***
