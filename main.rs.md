@@ -74,12 +74,11 @@ struct DeleteParams {
     id: u32,
 }
 ```
-deriveマクロは、structやenumへの修飾を可能にするマクロ。
-`#[derive()]`アトリビュートを型の前に記述することで実装を自動的に導出します。
-実装されるものは、引数に指定した[こちらのトレイト](https://serde.rs/impl-deserialize.html)
-
-`use serde::Deserialize;`で取り込んでいます。
+deriveマクロは、structやenumへの修飾を可能にするマクロです。
+`#[derive(MACRO_NAME)]`アトリビュートを型の前に記述することで実装を自動的に導出します。
+実装されるものは、引数に指定した`Deserialize`となり、`use serde::Deserialize;`で取り込んでいます。
 htmlから渡されるPOSTリクエストのパラメータをパース（Deserialize）　するために記載されています。
+実装を自動的に導出という表現は、日本語が難解ですが、この1行により[こちらのトレイト](https://serde.rs/impl-deserialize.html)がコンパイル時に追加実装されるイメージです。
 
 ***
 
@@ -101,7 +100,9 @@ struct StopwatchTemplate {
     entries: Vec<TodoEntry>,
 }
 ```
-特筆なし
+テンプレートの構造体は、`#[derive(Template)]`アトリビュートをつけて定義します。
+`(path = "index.html")`で、テンプレートファイルへのパスを設定して対応づけています。
+構造体の中のデータ`entries`は、テンプレート内がスコープとなりますのでテンプレート（index.html）側と一致している必要があります。
 
 ***
 
@@ -118,6 +119,7 @@ enum MyError {
     SQLiteError(#[from] rusqlite::Error),
 }
 ```
+Enumは列挙型です。複数の型を列挙しMyErrorとして定義できます。
 
 `#[error("{var}")]` ⟶ `write!("{}", self.var)`
 
@@ -144,8 +146,8 @@ pub enum Result<T, E> {
     Err(E),
 }
 ```
-
-***
+`Result<T, E>`は、Result構造体がなんらかの型T、Eに関して、 ジェネリックで2つの列挙子（型Tの値を保持するOkと、 型Eの値を保持するErr）のあるenumです。
+自分のコード内で、保持している値の型のみが異なる構造体やenum定義の場面を認識したら、 代わりにジェネリックな型を使用することで重複を避けることができます。
 
 ```rust
 #[post("/add")]
